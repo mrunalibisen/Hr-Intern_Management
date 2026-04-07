@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMS Pro · HR Executive Hub</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --accent:#4f46e5; --accent2:#7c3aed; --accent3:#06b6d4;
+    --success:#10b981; --danger:#ef4444; --warn:#f59e0b; --pink:#ec4899;
+    --r:10px; --rl:16px; --sw:240px;
+    --font-head:'Syne',sans-serif; --font-body:'Outfit',sans-serif; --font-mono:'JetBrains Mono',monospace;
+}
+[data-theme="dark"] {
+    --bg:#080810; --bg2:#0f0f1a; --card:#13131f; --card2:#1a1a2e;
+    --border:#1e1e30; --border2:#2a2a40; --text:#e2e2f0; --muted:#6b7280;
+    --sb:#07070f; --sh:0 0 0 rgba(0,0,0,0); --glass:rgba(255,255,255,0.03);
+}
+[data-theme="light"] {
+    --bg:#f0f0f8; --bg2:#ffffff; --card:#ffffff; --card2:#f5f5fd;
+    --border:#e2e2ee; --border2:#d0d0e8; --text:#111128; --muted:#6b7280;
+    --sb:#111128; --sh:0 2px 8px rgba(79,70,229,.06); --glass:rgba(79,70,229,0.04);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden;transition:background .3s,color .3s;}
+
+/* ── MOBILE NAV OVERLAY ── */
+.mob-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:190;backdrop-filter:blur(4px);}
+.mob-overlay.open{display:block;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+    width:var(--sw);background:var(--sb);height:100vh;position:fixed;top:0;left:0;
+    display:flex;flex-direction:column;padding:18px 10px;
+    border-right:1px solid var(--border);z-index:200;
+    transition:transform .3s cubic-bezier(.16,1,.3,1);
+    overflow-y:auto;
+}
+.sidebar::-webkit-scrollbar{width:0;}
+.sb-brand{display:flex;align-items:center;gap:10px;padding:4px 8px;margin-bottom:24px;}
+.sb-logo{
+    width:34px;height:34px;border-radius:10px;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-mono);font-size:12px;font-weight:700;color:#fff;
+    box-shadow:0 4px 12px rgba(79,70,229,.4);flex-shrink:0;
+}
+.sb-name{font-family:var(--font-head);font-size:15px;font-weight:700;color:#fff;line-height:1.1;}
+.sb-tag{font-size:9px;color:rgba(255,255,255,.3);font-family:var(--font-mono);letter-spacing:.08em;}
+.nav-sec{font-size:9px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:0 10px;margin:18px 0 5px;font-family:var(--font-mono);}
+.nav-link{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;
+    color:var(--muted);font-size:13px;font-weight:500;cursor:pointer;
+    transition:all .15s;margin-bottom:1px;position:relative;
+}
+.nav-link:hover{background:var(--glass);color:var(--text);}
+.nav-link.active{background:rgba(79,70,229,.15);color:#818cf8;}
+.nav-link.active::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:3px;height:60%;background:var(--accent);border-radius:0 2px 2px 0;}
+.nav-link .ni{width:18px;text-align:center;font-size:13px;}
+.nbadge{margin-left:auto;background:var(--danger);color:#fff;font-size:9.5px;font-weight:700;padding:2px 7px;border-radius:99px;font-family:var(--font-mono);}
+.sb-footer{margin-top:auto;padding-top:10px;}
+.hr-card{
+    display:flex;align-items:center;gap:9px;padding:10px;
+    background:var(--glass);border-radius:10px;
+    border:1px solid var(--border);margin-bottom:6px;
+}
+.av{
+    width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#fff;font-size:13px;flex-shrink:0;
+    font-family:var(--font-head);
+}
+.hr-card .hname{font-size:12px;font-weight:600;color:#f1f5f9;}
+.hr-card .hrole{font-size:10px;color:rgba(255,255,255,.3);font-family:var(--font-mono);}
+.btn-logout{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;color:var(--danger);font-size:12.5px;font-weight:500;cursor:pointer;transition:.15s;width:100%;}
+.btn-logout:hover{background:rgba(239,68,68,.08);}
+
+/* ── MOBILE TOPBAR ── */
+.mob-topbar{
+    display:none;position:fixed;top:0;left:0;right:0;height:56px;
+    background:var(--sb);border-bottom:1px solid var(--border);
+    z-index:150;padding:0 16px;align-items:center;justify-content:space-between;
+}
+.mob-topbar .mob-logo{display:flex;align-items:center;gap:8px;}
+.mob-topbar .mob-logo span{font-family:var(--font-head);font-weight:700;font-size:15px;color:#fff;}
+.mob-topbar .mob-logo small{font-size:9px;color:rgba(255,255,255,.35);font-family:var(--font-mono);}
+.mob-menu-btn{
+    width:36px;height:36px;border-radius:9px;border:1px solid var(--border);
+    background:var(--card);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--muted);transition:.15s;font-size:14px;
+}
+
+/* ── MAIN ── */
+.main{flex:1;margin-left:var(--sw);padding:24px 26px;min-height:100vh;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;}
+.pg-title{font-family:var(--font-head);font-size:21px;font-weight:700;letter-spacing:-.3px;}
+.pg-sub{font-size:12px;color:var(--muted);margin-top:2px;font-family:var(--font-mono);}
+.tb-right{display:flex;align-items:center;gap:8px;}
+.live-pill{
+    display:flex;align-items:center;gap:6px;
+    background:rgba(16,185,129,.08);border:1px solid rgba(16,185,129,.2);
+    padding:6px 12px;border-radius:99px;color:#34d399;
+    font-size:11px;font-weight:600;font-family:var(--font-mono);
+}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.icon-btn{
+    width:34px;height:34px;border-radius:9px;background:var(--card);
+    border:1px solid var(--border);display:flex;align-items:center;justify-content:center;
+    cursor:pointer;color:var(--muted);transition:.15s;font-size:12px;
+}
+.icon-btn:hover{background:var(--card2);color:var(--text);}
+
+/* ── PAGES ── */
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .25s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── STATS GRID ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{
+    background:var(--card);border:1px solid var(--border);
+    border-radius:var(--rl);padding:18px 20px;
+    transition:transform .2s,border-color .2s,box-shadow .2s;
+    box-shadow:var(--sh);position:relative;overflow:hidden;
+}
+.stat-card::after{
+    content:'';position:absolute;inset:0;border-radius:var(--rl);
+    background:linear-gradient(135deg,rgba(79,70,229,.03),transparent);
+    pointer-events:none;
+}
+.stat-card:hover{transform:translateY(-3px);border-color:var(--border2);box-shadow:0 8px 24px rgba(79,70,229,.08);}
+.stat-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;}
+.stat-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.stat-val{font-family:var(--font-mono);font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1;}
+.stat-lbl{font-size:11.5px;color:var(--muted);margin-top:4px;}
+.stag{font-family:var(--font-mono);font-size:10px;font-weight:600;padding:2px 8px;border-radius:6px;}
+.stag-b{background:rgba(79,70,229,.1);color:#818cf8;}
+.stag-g{background:rgba(16,185,129,.1);color:#34d399;}
+.stag-w{background:rgba(245,158,11,.1);color:#fbbf24;}
+.stag-r{background:rgba(239,68,68,.1);color:#f87171;}
+.stag-p{background:rgba(236,72,153,.1);color:#f472b6;}
+.stat-trend{display:flex;align-items:center;gap:4px;margin-top:8px;font-size:11px;font-family:var(--font-mono);}
+.trend-up{color:#34d399;} .trend-dn{color:#f87171;}
+
+/* ── LAYOUT ── */
+.two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--rl);padding:20px;margin-bottom:16px;box-shadow:var(--sh);}
+.card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;}
+.card-title{font-family:var(--font-head);font-size:14px;font-weight:700;letter-spacing:-.2px;}
+.card-action{font-size:12px;color:var(--accent);cursor:pointer;font-weight:600;font-family:var(--font-mono);}
+
+/* ── CHART AREA ── */
+.chart-wrap{position:relative;height:220px;}
+.chart-wrap-sm{position:relative;height:175px;}
+
+/* ── ANALYTICS HERO ── */
+.analytics-hero{
+    background:linear-gradient(135deg,var(--card) 0%,var(--card2) 100%);
+    border:1px solid var(--border);border-radius:var(--rl);padding:24px;
+    margin-bottom:20px;position:relative;overflow:hidden;
+}
+.analytics-hero::before{
+    content:'';position:absolute;top:-40px;right:-40px;
+    width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(79,70,229,.12),transparent 70%);
+    pointer-events:none;
+}
+.analytics-hero::after{
+    content:'';position:absolute;bottom:-60px;left:20%;
+    width:300px;height:300px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,58,237,.06),transparent 70%);
+    pointer-events:none;
+}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:20px;position:relative;z-index:1;}
+.hero-metric{text-align:center;padding:16px;background:var(--glass);border-radius:12px;border:1px solid var(--border);}
+.hero-metric-val{font-family:var(--font-mono);font-size:32px;font-weight:700;background:linear-gradient(135deg,#818cf8,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;}
+.hero-metric-lbl{font-size:11px;color:var(--muted);margin-top:6px;text-transform:uppercase;letter-spacing:.08em;}
+.hero-metric-sub{font-size:10px;font-family:var(--font-mono);margin-top:3px;}
+
+/* ── CHART TOGGLE ── */
+.chart-toggle{display:flex;gap:3px;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:3px;}
+.ct-btn{padding:5px 12px;border-radius:6px;border:none;font-size:11.5px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);background:transparent;font-family:var(--font-mono);}
+.ct-btn.active{background:var(--card2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12);}
+
+/* ── TABLE ── */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{text-align:left;padding:9px 14px;font-size:10.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);border-bottom:1px solid var(--border);font-weight:700;font-family:var(--font-mono);white-space:nowrap;}
+tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tbody tr:last-child td{border-bottom:none;}
+tbody tr:hover{background:var(--glass);}
+
+/* ── BADGES ── */
+.badge{display:inline-block;padding:3px 9px;border-radius:6px;font-size:10.5px;font-weight:700;font-family:var(--font-mono);}
+.b-green{background:rgba(16,185,129,.1);color:#34d399;}
+.b-warn{background:rgba(245,158,11,.1);color:#fbbf24;}
+.b-blue{background:rgba(79,70,229,.1);color:#818cf8;}
+.b-red{background:rgba(239,68,68,.1);color:#f87171;}
+.b-gray{background:rgba(107,114,128,.1);color:var(--muted);}
+.b-pink{background:rgba(236,72,153,.1);color:#f472b6;}
+.b-cyan{background:rgba(6,182,212,.1);color:#22d3ee;}
+
+/* ── FORM ── */
+.form-group{margin-bottom:13px;}
+.form-label{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em;font-family:var(--font-mono);}
+.form-input{
+    width:100%;padding:9px 13px;background:var(--bg2);border:1px solid var(--border);
+    border-radius:9px;color:var(--text);font-family:var(--font-body);
+    font-size:13.5px;outline:none;transition:.2s;
+}
+.form-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1);}
+select.form-input option{background:var(--card);}
+textarea.form-input{resize:vertical;min-height:80px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+.btn{padding:10px 18px;border:none;border-radius:9px;font-family:var(--font-body);font-weight:600;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;width:100%;box-shadow:0 4px 14px rgba(79,70,229,.3);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(79,70,229,.4);}
+.btn-sm{padding:5px 11px;font-size:11.5px;border-radius:7px;border:none;cursor:pointer;font-weight:700;transition:.15s;}
+.btn-blue{background:rgba(79,70,229,.15);color:#818cf8;border:1px solid rgba(79,70,229,.2);}
+.btn-green{background:rgba(16,185,129,.15);color:#34d399;border:1px solid rgba(16,185,129,.2);}
+.btn-red{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.2);}
+.btn-gray{background:var(--card2);color:var(--muted);border:1px solid var(--border);}
+.btn-pink{background:rgba(236,72,153,.15);color:#f472b6;border:1px solid rgba(236,72,153,.2);}
+
+/* ── SEARCH ── */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:8px 12px;}
+.search-bar input{background:transparent;border:none;outline:none;color:var(--text);font-size:13px;flex:1;font-family:var(--font-body);}
+
+/* ── FEED ── */
+.feed-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);font-size:12.5px;}
+.feed-item:last-child{border-bottom:none;}
+.feed-dot{width:6px;height:6px;border-radius:50%;background:var(--accent);margin-top:5px;flex-shrink:0;}
+
+/* ── LEAVE CARDS ── */
+.leave-card{
+    display:flex;align-items:flex-start;justify-content:space-between;
+    padding:14px;background:var(--bg2);border-radius:10px;
+    margin-bottom:8px;border:1px solid var(--border);gap:12px;
+    transition:border-color .2s;
+}
+.leave-card:hover{border-color:var(--border2);}
+.leave-card h4{font-size:13px;font-weight:700;font-family:var(--font-head);}
+.leave-card p{font-size:11.5px;color:var(--muted);margin-top:3px;}
+.leave-actions{display:flex;gap:6px;flex-shrink:0;align-items:flex-start;}
+
+/* ── PROGRESS ── */
+.prog-wrap{margin-bottom:14px;}
+.prog-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px;}
+.prog-head span:last-child{font-family:var(--font-mono);font-weight:600;color:var(--accent);}
+.prog-bar{height:6px;background:var(--border);border-radius:99px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width 1.2s cubic-bezier(.16,1,.3,1);}
+
+/* ── NOTICE HIST ── */
+.notice-hist-item{
+    padding:12px 14px;background:var(--bg2);border-radius:10px;
+    margin-bottom:8px;border:1px solid var(--border);border-left:3px solid var(--accent);
+    transition:transform .15s;
+}
+.notice-hist-item:hover{transform:translateX(2px);}
+.nhi-title{font-family:var(--font-head);font-size:13px;font-weight:700;margin-bottom:3px;}
+.nhi-msg{font-size:12px;color:var(--muted);}
+.nhi-meta{font-size:10.5px;color:var(--muted);margin-top:5px;font-family:var(--font-mono);}
+
+/* ── DEPT TABS ── */
+.dept-tabs{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px;}
+.dept-tab{padding:5px 13px;border-radius:99px;border:1px solid var(--border);font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted);background:var(--bg2);font-family:var(--font-mono);}
+.dept-tab:hover{border-color:var(--accent);color:var(--accent);}
+.dept-tab.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── REPORT CARDS ── */
+.report-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--rl);
+    padding:22px;cursor:pointer;transition:all .2s;text-align:center;box-shadow:var(--sh);
+}
+.report-card:hover{transform:translateY(-4px);border-color:var(--border2);box-shadow:0 12px 28px rgba(79,70,229,.1);}
+.rc-icon{width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 12px;}
+.rc-title{font-family:var(--font-head);font-size:14px;font-weight:700;margin-bottom:5px;}
+.rc-desc{color:var(--muted);font-size:12px;line-height:1.5;}
+
+/* ── SALARY SECTION ── */
+.salary-card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--rl);
+    padding:20px;margin-bottom:16px;
+}
+.salary-result{
+    background:linear-gradient(135deg,rgba(79,70,229,.08),rgba(124,58,237,.08));
+    border:1px solid rgba(79,70,229,.2);border-radius:12px;
+    padding:20px;text-align:center;margin-top:14px;
+}
+.salary-val{font-family:var(--font-mono);font-size:28px;font-weight:700;color:#818cf8;}
+.salary-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.salary-item{background:var(--bg2);border-radius:9px;padding:10px;text-align:center;border:1px solid var(--border);}
+.salary-item-val{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--text);}
+.salary-item-lbl{font-size:10px;color:var(--muted);margin-top:3px;text-transform:uppercase;letter-spacing:.06em;}
+
+/* ── SPECIAL DAYS ── */
+.special-day-card{
+    display:flex;align-items:center;gap:12px;padding:12px 14px;
+    background:var(--bg2);border-radius:10px;margin-bottom:8px;
+    border:1px solid var(--border);transition:all .2s;
+}
+.special-day-card:hover{border-color:var(--accent);transform:translateX(3px);}
+.special-day-icon{
+    width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;font-size:18px;flex-shrink:0;
+}
+.sd-name{font-size:13px;font-weight:700;font-family:var(--font-head);}
+.sd-date{font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-top:2px;}
+.sd-badge{margin-left:auto;font-size:10px;font-family:var(--font-mono);padding:3px 9px;border-radius:99px;font-weight:700;}
+
+/* ── TODAY HIGHLIGHTS ── */
+.today-alert{
+    background:linear-gradient(135deg,rgba(236,72,153,.08),rgba(124,58,237,.08));
+    border:1px solid rgba(236,72,153,.2);border-radius:12px;
+    padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;
+}
+.today-alert-icon{font-size:22px;}
+.today-alert-text{font-size:13px;font-weight:600;}
+.today-alert-sub{font-size:11.5px;color:var(--muted);margin-top:2px;font-family:var(--font-mono);}
+
+/* ── LOADER ── */
+#loader{position:fixed;inset:0;background:rgba(8,8,16,.95);z-index:9999;display:none;place-items:center;backdrop-filter:blur(8px);}
+.spin-ring{width:44px;height:44px;border-radius:50%;border:2px solid rgba(79,70,229,.2);border-top-color:var(--accent);animation:spin .7s linear infinite;margin:0 auto 12px;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{color:var(--muted);font-size:12px;text-align:center;font-family:var(--font-mono);}
+
+/* ── MISC ── */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px;}
+.empty-msg{color:var(--muted);font-size:12.5px;text-align:center;padding:24px 0;font-family:var(--font-mono);}
+.section-divider{height:1px;background:var(--border);margin:16px 0;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:768px){
+    .sidebar{transform:translateX(-100%);}
+    .sidebar.open{transform:translateX(0);}
+    .mob-topbar{display:flex;}
+    .main{margin-left:0;padding:70px 14px 20px;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+    .two-col{grid-template-columns:1fr;}
+    .three-col{grid-template-columns:1fr 1fr;}
+    .hero-grid{grid-template-columns:repeat(2,1fr);}
+    .salary-breakdown{grid-template-columns:repeat(2,1fr);}
+    .form-row{grid-template-columns:1fr;}
+    .topbar{display:none;}
+}
+@media(max-width:480px){
+    .stats-grid{grid-template-columns:1fr 1fr;}
+    .three-col{grid-template-columns:1fr;}
+    .hero-grid{grid-template-columns:1fr 1fr;}
+}
+@media(min-width:769px){
+    .mob-topbar{display:none!important;}
+    .mob-overlay{display:none!important;}
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+    <div style="text-align:center;">
+        <div class="spin-ring"></div>
+        <div class="loader-text">Syncing workforce data...</div>
+    </div>
+</div>
+
+<!-- MOBILE OVERLAY -->
+<div class="mob-overlay" id="mob-overlay" onclick="closeSidebar()"></div>
+
+<!-- MOBILE TOPBAR -->
+<div class="mob-topbar">
+    <div class="mob-logo">
+        <div class="sb-logo" style="width:28px;height:28px;font-size:11px;">IMS</div>
+        <div>
+            <span>IMS Pro</span>
+            <small style="display:block;">HR EXECUTIVE HUB</small>
+        </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+        <div class="live-pill" style="font-size:10px;padding:4px 10px;">
+            <div class="live-dot"></div> LIVE
+        </div>
+        <div class="mob-menu-btn" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </div>
+    </div>
+</div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+    <div class="sb-brand">
+        <div class="sb-logo">IMS</div>
+        <div>
+            <div class="sb-name">IMS Pro</div>
+            <div class="sb-tag">HR EXECUTIVE HUB</div>
+        </div>
+    </div>
+
+    <div class="nav-sec">Overview</div>
+    <div class="nav-link active" onclick="showPage('dashboard',this)"><span class="ni"><i class="fas fa-chart-column"></i></span> Analytics</div>
+    <div class="nav-link" onclick="showPage('attendance',this)"><span class="ni"><i class="fas fa-satellite-dish"></i></span> Live Attendance</div>
+
+    <div class="nav-sec">Management</div>
+    <div class="nav-link" onclick="showPage('interns',this)"><span class="ni"><i class="fas fa-users"></i></span> Intern Directory</div>
+    <div class="nav-link" onclick="showPage('tasks',this)"><span class="ni"><i class="fas fa-list-check"></i></span> Task Control</div>
+    <div class="nav-link" onclick="showPage('leaves',this)">
+        <span class="ni"><i class="fas fa-calendar-xmark"></i></span> Leave Requests
+        <span class="nbadge" id="leave-badge">0</span>
+    </div>
+
+    <div class="nav-sec">Tools</div>
+    <div class="nav-link" onclick="showPage('salary',this)"><span class="ni"><i class="fas fa-indian-rupee-sign"></i></span> Salary Calculator</div>
+    <div class="nav-link" onclick="showPage('special',this)"><span class="ni"><i class="fas fa-cake-candles"></i></span> Special Days</div>
+
+    <div class="nav-sec">Communication</div>
+    <div class="nav-link" onclick="showPage('notices',this)"><span class="ni"><i class="fas fa-bullhorn"></i></span> Post Notice</div>
+    <div class="nav-link" onclick="showPage('reports',this)"><span class="ni"><i class="fas fa-file-export"></i></span> Reports</div>
+
+    <div class="sb-footer">
+        <div class="hr-card">
+            <div class="av" id="hr-avatar">H</div>
+            <div>
+                <div class="hname" id="hr-name-sidebar">HR Admin</div>
+                <div class="hrole">Executive · HR</div>
+            </div>
+        </div>
+        <div class="nav-link" onclick="toggleTheme()"><span class="ni"><i class="fas fa-circle-half-stroke"></i></span> Toggle Theme</div>
+        <div class="btn-logout" onclick="logout()"><span style="width:18px;text-align:center;font-size:12px;"><i class="fas fa-right-from-bracket"></i></span> Sign Out</div>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+    <div class="topbar">
+        <div>
+            <div class="pg-title" id="page-heading">Analytics Hub</div>
+            <div class="pg-sub" id="page-sub">// workforce intelligence dashboard</div>
+        </div>
+        <div class="tb-right">
+            <div class="live-pill"><div class="live-dot"></div> SYSTEM LIVE</div>
+            <div class="icon-btn" onclick="loadDashboard()" title="Refresh"><i class="fas fa-rotate-right"></i></div>
+            <div class="icon-btn" onclick="toggleTheme()" title="Theme"><i class="fas fa-circle-half-stroke"></i></div>
+        </div>
+    </div>
+
+    <!-- ====== DASHBOARD ====== -->
+    <div id="page-dashboard" class="page active">
+        <!-- Today Alerts -->
+        <div id="today-highlights"></div>
+
+        <!-- Hero Metrics -->
+        <div class="analytics-hero">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:18px;position:relative;z-index:1;">
+                <div style="width:4px;height:20px;background:linear-gradient(180deg,var(--accent),var(--accent2));border-radius:2px;"></div>
+                <span style="font-family:var(--font-head);font-size:13px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);">Live Workforce Overview</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-left:auto;" id="hero-time">--:--:--</span>
+            </div>
+            <div class="hero-grid">
+                <div class="hero-metric">
+                    <div class="hero-metric-val" id="hero-total">0</div>
+                    <div class="hero-metric-lbl">Total Interns</div>
+                    <div class="hero-metric-sub" style="color:#34d399;" id="hero-active-sub">0 active</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-val" style="background:linear-gradient(135deg,#34d399,#06b6d4);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="hero-present">0</div>
+                    <div class="hero-metric-lbl">Present Today</div>
+                    <div class="hero-metric-sub" id="hero-att-pct" style="color:#fbbf24;">0% rate</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-val" style="background:linear-gradient(135deg,#fbbf24,#f59e0b);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="hero-tasks">0</div>
+                    <div class="hero-metric-lbl">Tasks Assigned</div>
+                    <div class="hero-metric-sub" id="hero-task-sub" style="color:#fbbf24;">0% done</div>
+                </div>
+                <div class="hero-metric">
+                    <div class="hero-metric-val" style="background:linear-gradient(135deg,#f87171,#ec4899);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;" id="hero-leaves">0</div>
+                    <div class="hero-metric-lbl">Pending Leaves</div>
+                    <div class="hero-metric-sub" id="hero-leave-sub" style="color:#f87171;">requests</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stat Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon" style="background:rgba(79,70,229,.1);color:#818cf8"><i class="fas fa-id-badge"></i></div>
+                    <span class="stag stag-b">Total</span>
+                </div>
+                <div class="stat-val" id="stat-total">0</div>
+                <div class="stat-lbl">Active Interns</div>
+                <div class="stat-trend"><span class="trend-up"><i class="fas fa-arrow-up"></i></span><span id="stat-total-trend" style="color:var(--muted);">Registered</span></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon" style="background:rgba(16,185,129,.1);color:#34d399"><i class="fas fa-signal"></i></div>
+                    <span class="stag stag-g">Today</span>
+                </div>
+                <div class="stat-val" id="stat-present">0</div>
+                <div class="stat-lbl">Present Today</div>
+                <div class="stat-trend" id="att-rate-show" style="color:var(--muted);font-size:11px;font-family:var(--font-mono);">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon" style="background:rgba(245,158,11,.1);color:#fbbf24"><i class="fas fa-list-check"></i></div>
+                    <span class="stag stag-w">Active</span>
+                </div>
+                <div class="stat-val" id="stat-tasks">0</div>
+                <div class="stat-lbl">Tasks Assigned</div>
+                <div class="stat-trend" id="task-comp-show" style="color:var(--muted);font-size:11px;font-family:var(--font-mono);">—</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-top">
+                    <div class="stat-icon" style="background:rgba(239,68,68,.1);color:#f87171"><i class="fas fa-hourglass-half"></i></div>
+                    <span class="stag stag-r">Pending</span>
+                </div>
+                <div class="stat-val" id="stat-leaves">0</div>
+                <div class="stat-lbl">Leave Requests</div>
+                <div class="stat-trend"><span id="leave-trend" style="color:var(--muted);font-size:11px;font-family:var(--font-mono);">Awaiting review</span></div>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-line" style="color:var(--accent)"></i> Attendance Trend</div>
+                        <div class="chart-toggle">
+                            <button class="ct-btn active" id="ctw" onclick="switchChart('weekly')">W</button>
+                            <button class="ct-btn" id="ctm" onclick="switchChart('monthly')">M</button>
+                            <button class="ct-btn" id="cty" onclick="switchChart('yearly')">Y</button>
+                        </div>
+                    </div>
+                    <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-chart-bar" style="color:var(--accent2)"></i> Department Distribution</div>
+                    </div>
+                    <div class="chart-wrap-sm"><canvas id="deptChart"></canvas></div>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="fas fa-circle-half-stroke" style="color:var(--accent3)"></i> Workforce Status</div></div>
+                    <div class="chart-wrap-sm"><canvas id="pieChart"></canvas></div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="fas fa-bolt" style="color:var(--warn)"></i> Activity Feed</div></div>
+                    <div id="activity-feed">
+                        <div class="feed-item"><div class="feed-dot"></div><span>System initialized. All services running.</span></div>
+                        <div class="feed-item"><div class="feed-dot" style="background:var(--success)"></div><span>Database sync complete.</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== LIVE ATTENDANCE ====== -->
+    <div id="page-attendance" class="page">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-satellite-dish" style="color:var(--success)"></i> Today's Live Attendance</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <input type="date" id="att-date-filter" class="form-input" style="width:auto;padding:7px 11px;font-size:12px;" onchange="filterAttByDate()">
+                    <button class="btn btn-sm btn-blue" onclick="exportAttendanceCSV()"><i class="fas fa-download"></i> CSV</button>
+                </div>
+            </div>
+            <div class="tbl-wrap">
+                <table id="att-table">
+                    <thead><tr><th>ID</th><th>Name</th><th>Date</th><th>Punch In</th><th>Punch Out</th><th>Status</th><th>Hours</th></tr></thead>
+                    <tbody id="att-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== INTERN DIRECTORY ====== -->
+    <div id="page-interns" class="page">
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-user-plus" style="color:var(--accent)"></i> Onboard New Intern</div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" id="new-name" class="form-input" placeholder="Rahul Sharma">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" id="new-email" class="form-input" placeholder="rahul@company.com">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Department</label>
+                            <select id="new-dept" class="form-input">
+                                <option>Engineering</option><option>Marketing</option>
+                                <option>Design</option><option>Operations</option>
+                                <option>Finance</option><option>HR</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone (Optional)</label>
+                            <input type="text" id="new-phone" class="form-input" placeholder="+91 9000000000">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" id="new-dob" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Join Date</label>
+                            <input type="date" id="new-join" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Monthly Stipend (₹)</label>
+                        <input type="number" id="new-stipend" class="form-input" placeholder="15000">
+                    </div>
+                    <button class="btn btn-primary" onclick="register()"><i class="fas fa-bolt"></i> Generate Credentials &amp; Send Email</button>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Intern Directory</div>
+                        <div class="search-bar" style="width:180px;">
+                            <i class="fas fa-search" style="color:var(--muted);font-size:11px;"></i>
+                            <input type="text" placeholder="Search..." onkeyup="filterInterns(this.value)">
+                        </div>
+                    </div>
+                    <div style="max-height:480px;overflow-y:auto;">
+                        <table>
+                            <thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Status</th><th>Actions</th></tr></thead>
+                            <tbody id="intern-list-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== TASK CONTROL ====== -->
+    <div id="page-tasks" class="page">
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-plus-circle" style="color:var(--accent)"></i> Assign New Task</div>
+                    </div>
+                    <div style="margin-bottom:12px;">
+                        <div class="form-label">Filter by Department</div>
+                        <div class="dept-tabs" id="dept-tabs">
+                            <div class="dept-tab active" onclick="filterDept('All',this)">All</div>
+                            <div class="dept-tab" onclick="filterDept('Engineering',this)">Eng</div>
+                            <div class="dept-tab" onclick="filterDept('Marketing',this)">Mkt</div>
+                            <div class="dept-tab" onclick="filterDept('Design',this)">Design</div>
+                            <div class="dept-tab" onclick="filterDept('Operations',this)">Ops</div>
+                            <div class="dept-tab" onclick="filterDept('Finance',this)">Fin</div>
+                            <div class="dept-tab" onclick="filterDept('HR',this)">HR</div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Assign To</label>
+                        <select id="task-intern-select" class="form-input"><option value="">Select Intern...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Task Title</label>
+                        <input type="text" id="task-title" class="form-input" placeholder="e.g. Build Login Module">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="task-desc" class="form-input" placeholder="Describe the task in detail..."></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Priority</label>
+                            <select id="task-priority" class="form-input">
+                                <option>Pending</option><option>Urgent</option><option>Normal</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Due Date</label>
+                            <input type="date" id="task-due" class="form-input">
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="assignTask()"><i class="fas fa-paper-plane"></i> Assign Task</button>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">All Assigned Tasks</div>
+                        <select class="form-input" style="width:auto;padding:6px 11px;font-size:12px;" onchange="filterTasksTable(this.value)">
+                            <option value="all">All</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Urgent">Urgent</option>
+                        </select>
+                    </div>
+                    <div style="max-height:500px;overflow-y:auto;">
+                        <table>
+                            <thead><tr><th>Intern</th><th>Task</th><th>Dept</th><th>Date</th><th>Status</th></tr></thead>
+                            <tbody id="tasks-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== LEAVE REQUESTS ====== -->
+    <div id="page-leaves" class="page">
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title"><i class="fas fa-inbox" style="color:var(--warn)"></i> Leave Requests</div>
+                <span id="leave-count-badge" style="font-size:12px;color:var(--muted);font-weight:600;font-family:var(--font-mono);"></span>
+            </div>
+            <div id="leave-requests-list"><p class="empty-msg">Loading leave requests...</p></div>
+        </div>
+    </div>
+
+    <!-- ====== SALARY CALCULATOR ====== -->
+    <div id="page-salary" class="page">
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-calculator" style="color:var(--success)"></i> Salary Calculator</div>
+                        <span class="badge b-cyan">IT Standard</span>
+                    </div>
+                    <div style="background:rgba(79,70,229,.06);border:1px solid rgba(79,70,229,.15);border-radius:10px;padding:12px;margin-bottom:14px;font-size:12px;color:var(--muted);font-family:var(--font-mono);">
+                        <i class="fas fa-info-circle" style="color:#818cf8;margin-right:6px;"></i>
+                        Formula: Per Day = Monthly Stipend ÷ 26 (standard working days/month in IT)
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Intern</label>
+                        <select id="sal-intern-select" class="form-input" onchange="autoFillStipend()">
+                            <option value="">Select Intern...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Monthly Stipend (₹)</label>
+                            <input type="number" id="sal-monthly" class="form-input" placeholder="15000" oninput="calculateSalary()">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Days Present</label>
+                            <input type="number" id="sal-days" class="form-input" placeholder="22" min="0" max="31" oninput="calculateSalary()">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Month</label>
+                            <select id="sal-month" class="form-input" onchange="calculateSalary()">
+                                <option value="1">January</option><option value="2">February</option>
+                                <option value="3">March</option><option value="4">April</option>
+                                <option value="5">May</option><option value="6">June</option>
+                                <option value="7">July</option><option value="8">August</option>
+                                <option value="9">September</option><option value="10">October</option>
+                                <option value="11">November</option><option value="12">December</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Year</label>
+                            <input type="number" id="sal-year" class="form-input" value="2025" oninput="calculateSalary()">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Deductions (₹)</label>
+                        <input type="number" id="sal-deduct" class="form-input" placeholder="0" value="0" oninput="calculateSalary()">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Bonus / Allowance (₹)</label>
+                        <input type="number" id="sal-bonus" class="form-input" placeholder="0" value="0" oninput="calculateSalary()">
+                    </div>
+                    <button class="btn btn-primary" onclick="generateSalarySlip()"><i class="fas fa-file-invoice"></i> Generate Salary Slip PDF</button>
+                </div>
+            </div>
+            <div>
+                <div class="salary-card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-receipt" style="color:var(--warn)"></i> Calculation Result</div>
+                    </div>
+                    <div id="salary-result-box">
+                        <p class="empty-msg">Enter details to see calculation.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title"><i class="fas fa-circle-info" style="color:var(--accent)"></i> IT Salary Rules</div></div>
+                    <div style="font-size:12.5px;line-height:1.8;color:var(--muted);">
+                        <p style="margin-bottom:8px;color:var(--text);font-weight:600;font-family:var(--font-head);">Standard IT Industry Formula:</p>
+                        <p>• <b>Working Days/Month:</b> 26 days (IT standard)</p>
+                        <p>• <b>Per Day Rate:</b> Stipend ÷ 26</p>
+                        <p>• <b>Earned:</b> Per Day × Days Present</p>
+                        <p>• <b>LOP:</b> Per Day × Absent Days</p>
+                        <p>• <b>PF Deduction:</b> 12% of Basic (if applicable)</p>
+                        <p>• <b>TDS:</b> As per income slab</p>
+                        <p>• <b>Net Pay:</b> Earned - Deductions + Bonus</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== SPECIAL DAYS ====== -->
+    <div id="page-special" class="page">
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-cake-candles" style="color:var(--pink)"></i> Upcoming Special Days</div>
+                        <span class="badge b-pink" id="special-count-badge">0 events</span>
+                    </div>
+                    <div id="special-days-list"><p class="empty-msg">Loading special days...</p></div>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-gift" style="color:var(--warn)"></i> Today's Celebrations</div>
+                    </div>
+                    <div id="today-special-list"><p class="empty-msg">No celebrations today.</p></div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-paper-plane" style="color:var(--accent)"></i> Send Wishes</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Select Intern</label>
+                        <select id="wish-intern" class="form-input"><option value="">Select Intern...</option></select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Occasion</label>
+                        <select id="wish-occasion" class="form-input">
+                            <option>Birthday</option>
+                            <option>Work Anniversary</option>
+                            <option>Congratulations</option>
+                            <option>Welcome</option>
+                            <option>Custom</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Custom Message (Optional)</label>
+                        <textarea id="wish-msg" class="form-input" placeholder="Add a personal message..."></textarea>
+                    </div>
+                    <button class="btn btn-primary" onclick="sendWishes()" style="background:linear-gradient(135deg,var(--pink),var(--accent2));"><i class="fas fa-heart"></i> Send Wishes via Email</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== NOTICES ====== -->
+    <div id="page-notices" class="page">
+        <div class="two-col">
+            <div>
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fas fa-bullhorn" style="color:var(--accent2)"></i> Post Announcement</div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Send To</label>
+                        <div style="display:flex;gap:6px;margin-bottom:8px;">
+                            <div class="dept-tab active" id="nt-all" onclick="toggleNoticeTarget('all')">All Interns</div>
+                            <div class="dept-tab" id="nt-dept" onclick="toggleNoticeTarget('dept')">Department</div>
+                            <div class="dept-tab" id="nt-one" onclick="toggleNoticeTarget('one')">Specific</div>
+                        </div>
+                        <select id="notice-target-dept" class="form-input" style="display:none;margin-bottom:6px;">
+                            <option value="">Select Department...</option>
+                            <option>Engineering</option><option>Marketing</option><option>Design</option>
+                            <option>Operations</option><option>Finance</option><option>HR</option>
+                        </select>
+                        <select id="notice-target-intern" class="form-input" style="display:none;">
+                            <option value="">Select Intern...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Title</label>
+                        <input type="text" id="notice-title" class="form-input" placeholder="e.g. Office Closure — Republic Day">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message</label>
+                        <textarea id="notice-msg" class="form-input" placeholder="Type your announcement here..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Priority</label>
+                        <select id="notice-priority" class="form-input">
+                            <option>General</option><option>Important</option><option>Urgent</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="postNotice()"><i class="fas fa-broadcast-tower"></i> Broadcast Notice</button>
+                </div>
+            </div>
+            <div>
+                <div class="card">
+                    <div class="card-header"><div class="card-title">Previous Notices</div></div>
+                    <div id="notices-history" style="max-height:520px;overflow-y:auto;">
+                        <p class="empty-msg">No notices posted yet.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ====== REPORTS ====== -->
+    <div id="page-reports" class="page">
+        <div class="three-col" style="margin-bottom:20px;">
+            <div class="report-card" onclick="exportFullReport()">
+                <div class="rc-icon" style="background:rgba(79,70,229,.1);color:#818cf8">📊</div>
+                <div class="rc-title">Full Report PDF</div>
+                <div class="rc-desc">All intern data, attendance &amp; tasks</div>
+            </div>
+            <div class="report-card" onclick="exportAttendanceCSV()">
+                <div class="rc-icon" style="background:rgba(16,185,129,.1);color:#34d399">📋</div>
+                <div class="rc-title">Attendance CSV</div>
+                <div class="rc-desc">Download attendance log as spreadsheet</div>
+            </div>
+            <div class="report-card" onclick="exportInternsCSV()">
+                <div class="rc-icon" style="background:rgba(245,158,11,.1);color:#fbbf24">👥</div>
+                <div class="rc-title">Intern List CSV</div>
+                <div class="rc-desc">Export complete intern directory</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><div class="card-title"><i class="fas fa-chart-pie" style="color:var(--accent)"></i> Performance Overview</div></div>
+            <div id="perf-overview" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px;">
+                <p class="empty-msg" style="grid-column:span 3;">Load dashboard to view data.</p>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXXFl0I5ITUucJDy-nTivG-IOy--EE6iOMb81ju7PPNs9-tHkCRUIeD22NH9wWdXAO/exec";
+const user = JSON.parse(localStorage.getItem("user"));
+if (!user || user.role !== "HR") window.location.href = "index.html";
+
+document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'dark');
+document.getElementById('hr-name-sidebar').innerText = user.name;
+document.getElementById('hr-avatar').innerText = user.name[0].toUpperCase();
+document.getElementById('att-date-filter').value = new Date().toISOString().split('T')[0];
+
+// Set current month in salary
+const nowM = new Date();
+document.getElementById('sal-month').value = nowM.getMonth() + 1;
+document.getElementById('sal-year').value = nowM.getFullYear();
+
+let lineChart, pieChart2, deptChart;
+let cachedData = {};
+let allInternsCache = [];
+let chartMode = 'weekly';
+let weeklyData=[], monthlyData=[], yearlyData=[];
+
+// ── Live clock ──
+setInterval(()=>{
+    const el = document.getElementById('hero-time');
+    if(el) el.textContent = new Date().toLocaleTimeString('en-IN');
+},1000);
+
+// ── Mobile sidebar ──
+function toggleSidebar(){
+    document.getElementById('sidebar').classList.toggle('open');
+    document.getElementById('mob-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('mob-overlay').classList.remove('open');
+}
+
+// ── JSONP ──
+function jsonpCall(url, cb) {
+    const name = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+    const s = document.createElement('script');
+    window[name] = function(data){ cb(data); delete window[name]; if(s.parentNode) s.parentNode.removeChild(s); };
+    s.onerror = ()=>{ hideLoader(); cb({status:'error'}); delete window[name]; if(s.parentNode) s.parentNode.removeChild(s); };
+    s.src = url + (url.includes('?')?'&':'?') + 'callback=' + name;
+    document.body.appendChild(s);
+}
+const showLoader = ()=> document.getElementById('loader').style.display='grid';
+const hideLoader = ()=> document.getElementById('loader').style.display='none';
+
+// ── PAGE NAV ──
+function showPage(name, el) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.nav-link').forEach(n=>n.classList.remove('active'));
+    const pg = document.getElementById('page-'+name);
+    if(pg) pg.classList.add('active');
+    if(el) el.classList.add('active');
+    const titles={dashboard:'Analytics Hub',attendance:'Live Attendance',interns:'Intern Directory',tasks:'Task Control',leaves:'Leave Requests',salary:'Salary Calculator',special:'Special Days',notices:'Post Notice',reports:'Reports & Exports'};
+    const subs={dashboard:'// workforce intelligence dashboard',attendance:'// real-time check-in monitoring',interns:'// onboard & manage interns',tasks:'// assign & track deliverables',leaves:'// review & approve requests',salary:'// calculate & generate slips',special:'// birthdays & anniversaries',notices:'// broadcast announcements',reports:'// export & analyze data'};
+    document.getElementById('page-heading').innerText = titles[name]||name;
+    document.getElementById('page-sub').innerText = subs[name]||'';
+    closeSidebar();
+}
+
+// ── LOAD DASHBOARD ──
+function loadDashboard() {
+    showLoader();
+    jsonpCall(`${SCRIPT_URL}?action=getHRDashboard`, function(data) {
+        hideLoader();
+        if(data.status !== 'success') return;
+        cachedData = data;
+        allInternsCache = data.interns||[];
+
+        const present = data.attendance.length;
+        const total = data.totalInterns;
+        const pending = (data.leaves||[]).filter(l=>l.status==='Pending').length;
+        const tasks = data.allTasks||[];
+        const comp = tasks.filter(t=>t.status==='Completed').length;
+        const attPct = total ? Math.round(present/total*100):0;
+        const taskPct = tasks.length ? Math.round(comp/tasks.length*100):0;
+
+        // Hero
+        document.getElementById('hero-total').textContent = total;
+        document.getElementById('hero-present').textContent = present;
+        document.getElementById('hero-tasks').textContent = data.totalTasks||0;
+        document.getElementById('hero-leaves').textContent = pending;
+        document.getElementById('hero-active-sub').textContent = `${allInternsCache.filter(i=>i.status==='Active').length} active`;
+        document.getElementById('hero-att-pct').textContent = `${attPct}% rate`;
+        document.getElementById('hero-task-sub').textContent = `${taskPct}% done`;
+        document.getElementById('hero-leave-sub').textContent = `${pending} request${pending!==1?'s':''}`;
+
+        // Stats
+        document.getElementById('stat-total').textContent = total;
+        document.getElementById('stat-present').textContent = present;
+        document.getElementById('stat-tasks').textContent = data.totalTasks||0;
+        document.getElementById('stat-leaves').textContent = pending;
+        document.getElementById('leave-badge').textContent = pending;
+        document.getElementById('att-rate-show').textContent = `${attPct}% attendance rate`;
+        document.getElementById('task-comp-show').textContent = `${taskPct}% completed`;
+
+        initCharts(present, total, data.weeklyTrend||[], data.monthlyTrend||[], data.yearlyTrend||[]);
+        renderDeptChart(data.interns||[]);
+        renderAttendance(data.attendance);
+        renderInterns(data.interns);
+        renderTasks(tasks);
+        renderLeaveRequests(data.leaves||[]);
+        renderNotices(data.notices||[]);
+        populateDropdowns(data.interns);
+        updateFeed(data);
+        renderPerfOverview(data.interns, tasks);
+        renderSpecialDays(data.interns||[]);
+        checkTodayHighlights(data.interns||[]);
+    });
+}
+
+// ── CHARTS ──
+function switchChart(mode) {
+    chartMode = mode;
+    ['w','m','y'].forEach(k=>document.getElementById('ct'+k).classList.remove('active'));
+    document.getElementById('ct'+mode[0]).classList.add('active');
+    if(!cachedData.attendance) return;
+    updateTrendChart(mode);
+}
+
+function updateTrendChart(mode) {
+    const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+    const gc = isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)';
+    const lc = isDark?'#4b5563':'#94a3b8';
+    let labels, data;
+    if(mode==='weekly'){
+        labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+        data=weeklyData.length?weeklyData:[0,0,0,0,0,cachedData.attendance.length,0];
+    } else if(mode==='monthly'){
+        const days=new Date(new Date().getFullYear(),new Date().getMonth()+1,0).getDate();
+        labels=Array.from({length:days},(_,i)=>String(i+1));
+        data=monthlyData.length?monthlyData:Array(days).fill(0);
+    } else {
+        labels=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        data=yearlyData.length?yearlyData:Array(12).fill(0);
+    }
+    lineChart.data.labels=labels;
+    lineChart.data.datasets[0].data=data;
+    lineChart.options.scales.x.ticks.color=lc;
+    lineChart.options.scales.y.ticks.color=lc;
+    lineChart.options.scales.y.grid.color=gc;
+    lineChart.update();
+}
+
+function initCharts(present, total, weekly, monthly, yearly) {
+    weeklyData=weekly; monthlyData=monthly; yearlyData=yearly;
+    const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+    const gc=isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)';
+    const lc=isDark?'#4b5563':'#94a3b8';
+
+    // Donut
+    const ctxP=document.getElementById('pieChart').getContext('2d');
+    if(pieChart2) pieChart2.destroy();
+    pieChart2=new Chart(ctxP,{
+        type:'doughnut',
+        data:{
+            labels:['Present','Absent'],
+            datasets:[{data:[present,Math.max(0,total-present)],backgroundColor:['#4f46e5','rgba(79,70,229,.1)'],borderWidth:0,hoverOffset:8}]
+        },
+        options:{cutout:'78%',plugins:{legend:{position:'bottom',labels:{color:lc,padding:16,font:{size:11,family:"'JetBrains Mono',monospace"}}}}}
+    });
+
+    // Line
+    const ctxL=document.getElementById('trendChart').getContext('2d');
+    if(lineChart) lineChart.destroy();
+    const grad=ctxL.createLinearGradient(0,0,0,220);
+    grad.addColorStop(0,'rgba(79,70,229,.15)');
+    grad.addColorStop(1,'rgba(79,70,229,.0)');
+    lineChart=new Chart(ctxL,{
+        type:'line',
+        data:{
+            labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+            datasets:[{
+                label:'Attendance',
+                data:weekly.length?weekly:[0,0,0,0,0,present,0],
+                borderColor:'#4f46e5',backgroundColor:grad,
+                tension:.4,fill:true,pointBackgroundColor:'#818cf8',pointRadius:4,pointHoverRadius:6,
+                borderWidth:2
+            }]
+        },
+        options:{
+            maintainAspectRatio:false,
+            plugins:{legend:{display:false},tooltip:{backgroundColor:'rgba(13,13,25,.9)',borderColor:'rgba(79,70,229,.3)',borderWidth:1,titleFont:{family:"'JetBrains Mono',monospace",size:11},bodyFont:{family:"'Outfit',sans-serif",size:12}}},
+            scales:{
+                y:{beginAtZero:true,grid:{color:gc},ticks:{color:lc,font:{size:10,family:"'JetBrains Mono',monospace"}}},
+                x:{grid:{display:false},ticks:{color:lc,font:{size:10,family:"'JetBrains Mono',monospace"}}}
+            }
+        }
+    });
+}
+
+function renderDeptChart(interns) {
+    if(!interns||!interns.length) return;
+    const depts={};
+    interns.forEach(i=>{const d=i.dept||'General';depts[d]=(depts[d]||0)+1;});
+    const labels=Object.keys(depts);
+    const data=Object.values(depts);
+    const colors=['#4f46e5','#7c3aed','#06b6d4','#10b981','#f59e0b','#ef4444','#ec4899'];
+    const ctxD=document.getElementById('deptChart').getContext('2d');
+    if(deptChart) deptChart.destroy();
+    const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+    const lc=isDark?'#4b5563':'#94a3b8';
+    deptChart=new Chart(ctxD,{
+        type:'bar',
+        data:{labels,datasets:[{data,backgroundColor:colors.slice(0,labels.length),borderRadius:6,borderSkipped:false}]},
+        options:{
+            maintainAspectRatio:false,
+            plugins:{legend:{display:false}},
+            scales:{
+                y:{beginAtZero:true,grid:{color:isDark?'rgba(255,255,255,.04)':'rgba(0,0,0,.05)'},ticks:{color:lc,font:{size:10}}},
+                x:{grid:{display:false},ticks:{color:lc,font:{size:10}}}
+            }
+        }
+    });
+}
+
+// ── RENDER ATTENDANCE ──
+function renderAttendance(att) {
+    const body=document.getElementById('att-body');
+    if(!att||att.length===0){body.innerHTML='<tr><td colspan="7" class="empty-msg">No attendance records for today.</td></tr>';return;}
+    body.innerHTML=att.map(row=>{
+        const inTime=row.in||'N/A';
+        const outTime=(row.out&&row.out!=='Working')?row.out:'—';
+        const working=(!row.out||row.out==='Working');
+        let hours='—';
+        if(!working&&inTime!=='N/A'){
+            try{
+                const[ih,im]=inTime.split(':').map(Number);
+                const[oh,om]=outTime.split(':').map(Number);
+                const diff=(oh*60+om)-(ih*60+im);
+                hours=`${Math.floor(diff/60)}h ${diff%60}m`;
+            }catch(e){}
+        }
+        return `<tr>
+            <td><span style="font-family:var(--font-mono);font-size:11.5px;font-weight:600;">${row.id}</span></td>
+            <td>${row.name}</td>
+            <td style="font-family:var(--font-mono);font-size:11.5px;">${row.date||new Date().toLocaleDateString('en-IN')}</td>
+            <td style="font-family:var(--font-mono);font-size:11.5px;">${inTime}</td>
+            <td style="font-family:var(--font-mono);font-size:11.5px;">${outTime}</td>
+            <td><span class="badge ${working?'b-blue':'b-green'}">${working?'On Duty':'Completed'}</span></td>
+            <td style="font-family:var(--font-mono);font-size:11.5px;">${hours}</td>
+        </tr>`;
+    }).join('');
+}
+
+function filterAttByDate(){ loadDashboard(); }
+
+// ── RENDER INTERNS ──
+function renderInterns(interns) {
+    const body=document.getElementById('intern-list-body');
+    if(!interns||interns.length===0){body.innerHTML='<tr><td colspan="5" class="empty-msg">No interns registered.</td></tr>';return;}
+    body.innerHTML=interns.map(i=>`
+        <tr>
+            <td><span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;">${i.id}</span></td>
+            <td>${i.name}</td>
+            <td><span class="badge b-gray">${i.dept||'General'}</span></td>
+            <td><span class="badge ${i.status==='Active'?'b-green':'b-warn'}">${i.status||'Pending'}</span></td>
+            <td style="display:flex;gap:5px;">
+                <button class="btn-sm btn-blue" onclick="openAssignTask('${i.id}')" title="Assign Task"><i class="fas fa-list-check"></i></button>
+                <button class="btn-sm btn-pink" onclick="openSalaryFor('${i.id}')" title="Salary"><i class="fas fa-rupee-sign"></i></button>
+                <button class="btn-sm btn-red" onclick="removeIntern('${i.id}','${i.name}')"><i class="fas fa-trash"></i></button>
+            </td>
+        </tr>`).join('');
+}
+
+function filterInterns(val){
+    document.querySelectorAll('#intern-list-body tr').forEach(r=>{
+        r.style.display=r.innerText.toLowerCase().includes(val.toLowerCase())?'':'none';
+    });
+}
+
+// ── DEPT FILTER ──
+let activeDept='All';
+function filterDept(dept,el){
+    activeDept=dept;
+    document.querySelectorAll('#dept-tabs .dept-tab').forEach(t=>t.classList.remove('active'));
+    el.classList.add('active');
+    populateTaskDropdown(allInternsCache,dept);
+}
+
+function populateDropdowns(interns){
+    populateTaskDropdown(interns,'All');
+    const sel=document.getElementById('notice-target-intern');
+    sel.innerHTML='<option value="">Select Intern...</option>';
+    const wsel=document.getElementById('wish-intern');
+    wsel.innerHTML='<option value="">Select Intern...</option>';
+    const ssel=document.getElementById('sal-intern-select');
+    ssel.innerHTML='<option value="">Select Intern...</option>';
+    if(interns) interns.forEach(i=>{
+        const opt=`<option value="${i.id}" data-stipend="${i.stipend||0}">${i.name} (${i.id}) — ${i.dept||'General'}</option>`;
+        sel.innerHTML+=opt;
+        wsel.innerHTML+=`<option value="${i.id}">${i.name} (${i.id})</option>`;
+        ssel.innerHTML+=`<option value="${i.id}" data-stipend="${i.stipend||0}">${i.name} (${i.id}) — ${i.dept||'General'}</option>`;
+    });
+}
+
+function populateTaskDropdown(interns,dept){
+    const sel=document.getElementById('task-intern-select');
+    sel.innerHTML='<option value="">Select Intern...</option>';
+    if(!interns) return;
+    const filtered=dept==='All'?interns:interns.filter(i=>(i.dept||'General')===dept);
+    filtered.forEach(i=>{sel.innerHTML+=`<option value="${i.id}">${i.name} (${i.id}) — ${i.dept||'General'}</option>`;});
+}
+
+// ── NOTICE TARGET ──
+let noticeTarget='all';
+function toggleNoticeTarget(t){
+    noticeTarget=t;
+    ['all','dept','one'].forEach(x=>{
+        document.getElementById('nt-'+x).classList.toggle('active',x===t);
+    });
+    document.getElementById('notice-target-dept').style.display=(t==='dept')?'block':'none';
+    document.getElementById('notice-target-intern').style.display=(t==='one')?'block':'none';
+}
+
+// ── RENDER TASKS ──
+function renderTasks(tasks){
+    const body=document.getElementById('tasks-body');
+    if(!tasks||tasks.length===0){body.innerHTML='<tr><td colspan="5" class="empty-msg">No tasks assigned yet.</td></tr>';return;}
+    const deptMap={};
+    allInternsCache.forEach(i=>deptMap[String(i.id).toUpperCase()]=i.dept||'General');
+    body.innerHTML=tasks.map(t=>`
+        <tr data-status="${t.status}">
+            <td>
+                <span style="font-family:var(--font-mono);font-size:11.5px;font-weight:700;">${t.internId||t.id}</span>
+                <div style="font-size:11px;color:var(--muted);">${t.internName||''}</div>
+            </td>
+            <td>${t.title}</td>
+            <td><span class="badge b-gray">${deptMap[String(t.internId).toUpperCase()]||'—'}</span></td>
+            <td style="font-family:var(--font-mono);font-size:11px;">${t.date}</td>
+            <td><span class="badge ${t.status==='Pending'?'b-warn':t.status==='Urgent'?'b-red':'b-green'}">${t.status}</span></td>
+        </tr>`).join('');
+}
+
+function filterTasksTable(val){
+    document.querySelectorAll('#tasks-body tr').forEach(r=>{
+        r.style.display=(val==='all'||r.dataset.status===val)?'':'none';
+    });
+}
+
+// ── RENDER LEAVE REQUESTS ──
+function renderLeaveRequests(leaves){
+    const box=document.getElementById('leave-requests-list');
+    const pending=leaves.filter(l=>l.status==='Pending');
+    document.getElementById('leave-count-badge').textContent=`${pending.length} pending · ${leaves.length} total`;
+    if(!leaves||leaves.length===0){box.innerHTML='<p class="empty-msg">No leave requests at this time.</p>';return;}
+    box.innerHTML=leaves.map(l=>`
+        <div class="leave-card">
+            <div style="flex:1;">
+                <h4>${l.name} <span style="color:var(--muted);font-size:11px;font-family:var(--font-mono);">(${l.id})</span></h4>
+                <p><strong>${l.type}</strong> · <span style="font-family:var(--font-mono);">${l.from} → ${l.to}</span></p>
+                <p style="margin-top:4px;">${l.reason}</p>
+                <p style="margin-top:4px;font-size:10.5px;color:var(--muted);font-family:var(--font-mono);">Applied: ${l.appliedDate}</p>
+            </div>
+            <div class="leave-actions">
+                ${l.status==='Pending'
+                    ?`<button class="btn-sm btn-green" onclick="updateLeave('${l.leaveId}','Approved')"><i class="fas fa-check"></i></button>
+                      <button class="btn-sm btn-red" onclick="rejectLeaveWithReason('${l.leaveId}','${l.name}')"><i class="fas fa-times"></i></button>`
+                    :`<span class="badge ${l.status==='Approved'?'b-green':'b-red'}">${l.status}</span>`}
+            </div>
+        </div>`).join('');
+}
+
+async function rejectLeaveWithReason(leaveId,name){
+    const{value:reason}=await Swal.fire({
+        title:`Reject Leave — ${name}`,input:'textarea',
+        inputLabel:'Reason for Rejection',
+        inputPlaceholder:'Please provide a reason...',
+        inputAttributes:{rows:3},showCancelButton:true,
+        confirmButtonText:'Reject Leave',confirmButtonColor:'#ef4444',
+        background:getBg(),inputValidator:v=>!v&&'Please enter a reason.'
+    });
+    if(reason) updateLeave(leaveId,'Rejected',reason);
+}
+
+// ── RENDER NOTICES ──
+function renderNotices(notices){
+    const box=document.getElementById('notices-history');
+    if(!notices||notices.length===0){box.innerHTML='<p class="empty-msg">No notices posted yet.</p>';return;}
+    const borderCols=['var(--accent)','var(--danger)','var(--success)','var(--warn)','var(--accent2)','var(--pink)'];
+    box.innerHTML=notices.map((n,i)=>`
+        <div class="notice-hist-item" style="border-left-color:${borderCols[i%borderCols.length]}">
+            <div class="nhi-title">${n.title}</div>
+            <div class="nhi-msg">${n.message}</div>
+            <div class="nhi-meta">${n.date} · ${n.priority||'General'} ${n.targetName?'· To: '+n.targetName:'· All Interns'}</div>
+        </div>`).join('');
+}
+
+// ── PERF OVERVIEW ──
+function renderPerfOverview(interns,tasks){
+    const box=document.getElementById('perf-overview');
+    if(!interns||interns.length===0){box.innerHTML='<p class="empty-msg" style="grid-column:span 3">No intern data available.</p>';return;}
+    const active=interns.filter(i=>i.status==='Active').length;
+    const comp=tasks.filter(t=>t.status==='Completed').length;
+    const tRate=tasks.length?Math.round((comp/tasks.length)*100):0;
+    const aRate=cachedData.totalInterns?Math.round((cachedData.attendance.length/Math.max(cachedData.totalInterns,1))*100):0;
+    box.innerHTML=`
+        <div>
+            <div class="prog-wrap">
+                <div class="prog-head"><span>Active Interns</span><span>${active}/${interns.length}</span></div>
+                <div class="prog-bar"><div class="prog-fill" style="width:${Math.round(active/Math.max(interns.length,1)*100)}%"></div></div>
+            </div>
+        </div>
+        <div>
+            <div class="prog-wrap">
+                <div class="prog-head"><span>Task Completion</span><span>${tRate}%</span></div>
+                <div class="prog-bar"><div class="prog-fill" style="width:${tRate}%;background:linear-gradient(90deg,#10b981,#06b6d4)"></div></div>
+            </div>
+        </div>
+        <div>
+            <div class="prog-wrap">
+                <div class="prog-head"><span>Attendance Rate</span><span>${aRate}%</span></div>
+                <div class="prog-bar"><div class="prog-fill" style="width:${aRate}%;background:linear-gradient(90deg,#7c3aed,#ec4899)"></div></div>
+            </div>
+        </div>`;
+}
+
+// ── ACTIVITY FEED ──
+function updateFeed(data){
+    const feed=document.getElementById('activity-feed');
+    const entries=[];
+    if(data.attendance&&data.attendance.length>0) entries.push({msg:`${data.attendance.length} intern(s) checked in today.`,col:'var(--accent)'});
+    const p=(data.leaves||[]).filter(l=>l.status==='Pending').length;
+    if(p>0) entries.push({msg:`${p} leave request(s) awaiting approval.`,col:'var(--warn)'});
+    const today=new Date();
+    const bdays=(data.interns||[]).filter(i=>{
+        if(!i.dob) return false;
+        const d=new Date(i.dob);
+        return d.getDate()===today.getDate()&&d.getMonth()===today.getMonth();
+    });
+    if(bdays.length) entries.push({msg:`🎂 Birthday today: ${bdays.map(b=>b.name).join(', ')}`,col:'var(--pink)'});
+    entries.push({msg:`Dashboard synced at ${new Date().toLocaleTimeString()}.`,col:'var(--success)'});
+    feed.innerHTML=entries.map(e=>`
+        <div class="feed-item">
+            <div class="feed-dot" style="background:${e.col}"></div>
+            <span>${e.msg}</span>
+        </div>`).join('');
+}
+
+// ── SPECIAL DAYS ──
+function renderSpecialDays(interns){
+    const today=new Date();
+    const upcoming=[];
+    const todayEvents=[];
+    interns.forEach(intern=>{
+        if(intern.dob){
+            const d=new Date(intern.dob);
+            const next=new Date(today.getFullYear(),d.getMonth(),d.getDate());
+            if(next<today) next.setFullYear(today.getFullYear()+1);
+            const diff=Math.ceil((next-today)/(1000*60*60*24));
+            const entry={name:intern.name,type:'Birthday',icon:'🎂',date:next.toLocaleDateString('en-IN',{day:'numeric',month:'long'}),daysLeft:diff,color:'var(--pink)'};
+            if(diff===0) todayEvents.push(entry);
+            else if(diff<=30) upcoming.push(entry);
+        }
+        if(intern.joinDate){
+            const j=new Date(intern.joinDate);
+            const anniversary=new Date(today.getFullYear(),j.getMonth(),j.getDate());
+            if(anniversary<today) anniversary.setFullYear(today.getFullYear()+1);
+            const diff=Math.ceil((anniversary-today)/(1000*60*60*24));
+            const years=today.getFullYear()-j.getFullYear();
+            const entry={name:intern.name,type:`Work Anniversary (${years+1}yr)`,icon:'🏆',date:anniversary.toLocaleDateString('en-IN',{day:'numeric',month:'long'}),daysLeft:diff,color:'var(--warn)'};
+            if(diff===0) todayEvents.push(entry);
+            else if(diff<=30) upcoming.push(entry);
+        }
+    });
+    upcoming.sort((a,b)=>a.daysLeft-b.daysLeft);
+    document.getElementById('special-count-badge').textContent=`${upcoming.length+todayEvents.length} events`;
+    const box=document.getElementById('special-days-list');
+    if(!upcoming.length){box.innerHTML='<p class="empty-msg">No upcoming events in next 30 days.</p>';}
+    else{
+        box.innerHTML=upcoming.map(e=>`
+            <div class="special-day-card">
+                <div class="special-day-icon" style="background:rgba(79,70,229,.08)">${e.icon}</div>
+                <div>
+                    <div class="sd-name">${e.name}</div>
+                    <div class="sd-date">${e.type} · ${e.date}</div>
+                </div>
+                <div style="margin-left:auto;text-align:right;">
+                    <span class="sd-badge badge ${e.daysLeft<=7?'b-red':'b-blue'}" style="margin-left:0;">${e.daysLeft}d</span>
+                </div>
+            </div>`).join('');
+    }
+    const tbox=document.getElementById('today-special-list');
+    if(!todayEvents.length){tbox.innerHTML='<p class="empty-msg">No celebrations today.</p>';}
+    else{
+        tbox.innerHTML=todayEvents.map(e=>`
+            <div class="today-alert">
+                <div class="today-alert-icon">${e.icon}</div>
+                <div>
+                    <div class="today-alert-text">${e.name}'s ${e.type}!</div>
+                    <div class="today-alert-sub">Don't forget to send wishes</div>
+                </div>
+                <button class="btn-sm btn-pink" onclick="quickWish('${e.name}')" style="margin-left:auto;"><i class="fas fa-heart"></i> Wish</button>
+            </div>`).join('');
+    }
+}
+
+function checkTodayHighlights(interns){
+    const today=new Date();
+    const highlights=[];
+    interns.forEach(i=>{
+        if(i.dob){const d=new Date(i.dob);if(d.getDate()===today.getDate()&&d.getMonth()===today.getMonth())highlights.push(`🎂 ${i.name}'s Birthday!`);}
+        if(i.joinDate){const j=new Date(i.joinDate);if(j.getDate()===today.getDate()&&j.getMonth()===today.getMonth())highlights.push(`🏆 ${i.name}'s Work Anniversary!`);}
+    });
+    const box=document.getElementById('today-highlights');
+    if(highlights.length){
+        box.innerHTML=highlights.map(h=>`<div class="today-alert"><div class="today-alert-icon">🎉</div><div><div class="today-alert-text">${h}</div><div class="today-alert-sub">Today · Share the joy with your team!</div></div></div>`).join('');
+    } else {box.innerHTML='';}
+}
+
+// ── SALARY CALCULATOR ──
+function autoFillStipend(){
+    const sel=document.getElementById('sal-intern-select');
+    const opt=sel.options[sel.selectedIndex];
+    if(opt&&opt.dataset.stipend){
+        document.getElementById('sal-monthly').value=opt.dataset.stipend;
+        calculateSalary();
+    }
+}
+
+function openSalaryFor(id){
+    showPage('salary',document.querySelectorAll('.nav-link')[6]);
+    document.getElementById('sal-intern-select').value=id;
+    autoFillStipend();
+}
+
+function calculateSalary(){
+    const monthly=parseFloat(document.getElementById('sal-monthly').value)||0;
+    const daysPresent=parseFloat(document.getElementById('sal-days').value)||0;
+    const deductions=parseFloat(document.getElementById('sal-deduct').value)||0;
+    const bonus=parseFloat(document.getElementById('sal-bonus').value)||0;
+    const box=document.getElementById('salary-result-box');
+    if(!monthly){box.innerHTML='<p class="empty-msg">Enter monthly stipend to calculate.</p>';return;}
+    const workingDays=26; // IT standard
+    const perDay=monthly/workingDays;
+    const earned=perDay*daysPresent;
+    const lopDays=workingDays-daysPresent;
+    const lop=lopDays>0?perDay*lopDays:0;
+    const net=earned-deductions+bonus;
+    box.innerHTML=`
+        <div class="salary-result">
+            <div style="font-size:11px;color:var(--muted);font-family:var(--font-mono);margin-bottom:4px;">NET PAY</div>
+            <div class="salary-val">₹${net.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}</div>
+        </div>
+        <div class="salary-breakdown">
+            <div class="salary-item">
+                <div class="salary-item-val" style="color:#34d399;">₹${perDay.toFixed(0)}</div>
+                <div class="salary-item-lbl">Per Day Rate</div>
+            </div>
+            <div class="salary-item">
+                <div class="salary-item-val">₹${earned.toLocaleString('en-IN',{maximumFractionDigits:0})}</div>
+                <div class="salary-item-lbl">Gross Earned</div>
+            </div>
+            <div class="salary-item">
+                <div class="salary-item-val" style="color:#f87171;">₹${lop.toFixed(0)}</div>
+                <div class="salary-item-lbl">LOP (${lopDays>0?lopDays:0}d)</div>
+            </div>
+            <div class="salary-item">
+                <div class="salary-item-val" style="color:#f87171;">₹${deductions}</div>
+                <div class="salary-item-lbl">Deductions</div>
+            </div>
+            <div class="salary-item">
+                <div class="salary-item-val" style="color:#34d399;">₹${bonus}</div>
+                <div class="salary-item-lbl">Bonus</div>
+            </div>
+            <div class="salary-item">
+                <div class="salary-item-val">${daysPresent}/${workingDays}</div>
+                <div class="salary-item-lbl">Days Present</div>
+            </div>
+        </div>`;
+}
+
+function generateSalarySlip(){
+    const sel=document.getElementById('sal-intern-select');
+    const internName=sel.options[sel.selectedIndex]?.text||'Intern';
+    const monthly=parseFloat(document.getElementById('sal-monthly').value)||0;
+    const daysPresent=parseFloat(document.getElementById('sal-days').value)||0;
+    const deductions=parseFloat(document.getElementById('sal-deduct').value)||0;
+    const bonus=parseFloat(document.getElementById('sal-bonus').value)||0;
+    const monthIdx=parseInt(document.getElementById('sal-month').value);
+    const year=document.getElementById('sal-year').value;
+    if(!monthly||!daysPresent) return Swal.fire('Missing Info','Please enter stipend and days present.','warning');
+    const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const workingDays=26;
+    const perDay=monthly/workingDays;
+    const earned=perDay*daysPresent;
+    const lop=perDay*Math.max(0,workingDays-daysPresent);
+    const net=earned-deductions+bonus;
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF();
+    // Header
+    doc.setFillColor(79,70,229);
+    doc.rect(0,0,210,38,'F');
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(20);doc.setFont('helvetica','bold');
+    doc.text('IMS PRO',105,16,{align:'center'});
+    doc.setFontSize(10);doc.setFont('helvetica','normal');
+    doc.text('SALARY SLIP — '+months[monthIdx-1].toUpperCase()+' '+year,105,28,{align:'center'});
+    // Employee Info
+    doc.setTextColor(30);doc.setFontSize(13);doc.setFont('helvetica','bold');
+    doc.text('Employee Details',15,52);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);
+    doc.text(`Name: ${internName.split(' (')[0]}`,15,62);
+    doc.text(`Month: ${months[monthIdx-1]} ${year}`,15,72);
+    doc.text(`Pay Period: 1 - ${new Date(year,monthIdx,0).getDate()} ${months[monthIdx-1]} ${year}`,15,82);
+    // Earnings Table
+    doc.autoTable({
+        startY:95,
+        head:[['Earnings','Amount (₹)'],['Deductions','Amount (₹)']],
+        body:[
+            [`Gross Stipend (${daysPresent}/${workingDays} days)`,`₹${earned.toLocaleString('en-IN',{minimumFractionDigits:2})}`],
+            ['Bonus / Allowance',`₹${bonus.toLocaleString('en-IN',{minimumFractionDigits:2})}`],
+            ['LOP ('+Math.max(0,workingDays-daysPresent)+' days)',`-₹${lop.toLocaleString('en-IN',{minimumFractionDigits:2})}`],
+            ['Other Deductions',`-₹${deductions.toLocaleString('en-IN',{minimumFractionDigits:2})}`],
+        ],
+        theme:'grid',headStyles:{fillColor:[79,70,229]},styles:{fontSize:10},margin:{left:15,right:15}
+    });
+    const finalY=doc.lastAutoTable.finalY+10;
+    doc.setFillColor(240,240,255);
+    doc.rect(15,finalY,180,20,'F');
+    doc.setTextColor(79,70,229);doc.setFontSize(14);doc.setFont('helvetica','bold');
+    doc.text(`Net Pay: ₹${net.toLocaleString('en-IN',{minimumFractionDigits:2})}`,105,finalY+13,{align:'center'});
+    doc.setFillColor(240,240,255);doc.rect(0,270,210,27,'F');
+    doc.setFontSize(9);doc.setTextColor(100);doc.setFont('helvetica','normal');
+    doc.text(`Generated by IMS Pro · HR: ${user.name} · ${new Date().toLocaleString()}`,105,282,{align:'center'});
+    doc.text('Per Day = Monthly Stipend ÷ 26 (IT Industry Standard)',105,290,{align:'center'});
+    doc.save(`Salary_Slip_${internName.split(' (')[0].replace(/ /g,'_')}_${months[monthIdx-1]}_${year}.pdf`);
+}
+
+// ── REGISTER INTERN ──
+function register(){
+    const name=document.getElementById('new-name').value.trim();
+    const email=document.getElementById('new-email').value.trim();
+    const dept=document.getElementById('new-dept').value;
+    const dob=document.getElementById('new-dob').value;
+    const joinDate=document.getElementById('new-join').value;
+    const stipend=document.getElementById('new-stipend').value||'0';
+    const phone=document.getElementById('new-phone').value;
+    if(!name||!email) return Swal.fire('Required','Please enter name and email.','warning');
+    showLoader();
+    jsonpCall(`${SCRIPT_URL}?action=createIntern&name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&dept=${encodeURIComponent(dept)}&dob=${encodeURIComponent(dob)}&joinDate=${encodeURIComponent(joinDate)}&stipend=${encodeURIComponent(stipend)}&phone=${encodeURIComponent(phone)}`, function(data){
+        hideLoader();
+        if(data.status==='success'){
+            Swal.fire({icon:'success',title:'Intern Onboarded!',html:`<b>Intern ID:</b> <code style="background:#f0f0f8;padding:2px 8px;border-radius:4px;">${data.generatedId}</code><br><small style="color:#6b7280">Welcome email sent to ${email}</small>`,background:getBg(),confirmButtonColor:'#4f46e5'});
+            ['new-name','new-email','new-phone','new-stipend'].forEach(id=>document.getElementById(id).value='');
+            loadDashboard();
+        } else {Swal.fire('Error',data.message||'Something went wrong.','error');}
+    });
+}
+
+function openAssignTask(id){
+    showPage('tasks',document.querySelectorAll('.nav-link')[4]);
+    document.getElementById('task-intern-select').value=id;
+    filterDept('All',document.querySelector('#dept-tabs .dept-tab'));
+}
+
+// ── ASSIGN TASK ──
+function assignTask(){
+    const internId=document.getElementById('task-intern-select').value;
+    const title=document.getElementById('task-title').value.trim();
+    const desc=document.getElementById('task-desc').value.trim();
+    const priority=document.getElementById('task-priority').value;
+    const due=document.getElementById('task-due').value;
+    if(!internId||!title) return Swal.fire('Required','Please select intern and enter task title.','warning');
+    showLoader();
+    jsonpCall(`${SCRIPT_URL}?action=assignTask&id=${internId}&task=${encodeURIComponent(title)}&desc=${encodeURIComponent(desc)}&priority=${encodeURIComponent(priority)}&due=${encodeURIComponent(due)}`, function(data){
+        hideLoader();
+        Swal.fire({icon:'success',title:'Task Assigned!',text:`"${title}" assigned successfully.`,timer:2000,showConfirmButton:false,background:getBg()});
+        document.getElementById('task-title').value='';
+        document.getElementById('task-desc').value='';
+        loadDashboard();
+    });
+}
+
+// ── UPDATE LEAVE ──
+function updateLeave(leaveId,status,reason){
+    const reasonParam=reason?`&reason=${encodeURIComponent(reason)}`:'';
+    jsonpCall(`${SCRIPT_URL}?action=updateLeave&leaveId=${leaveId}&status=${status}${reasonParam}`,function(data){
+        Swal.fire({icon:'success',title:`Leave ${status}!`,timer:1500,showConfirmButton:false,background:getBg()});
+        loadDashboard();
+    });
+}
+
+// ── REMOVE INTERN ──
+function removeIntern(id,name){
+    Swal.fire({title:`Remove ${name}?`,text:'This will mark the intern as inactive.',icon:'warning',showCancelButton:true,confirmButtonColor:'#ef4444',confirmButtonText:'Remove',background:getBg()})
+    .then(r=>{if(r.isConfirmed){jsonpCall(`${SCRIPT_URL}?action=removeIntern&id=${id}`,function(){loadDashboard();});}});
+}
+
+// ── POST NOTICE ──
+function postNotice(){
+    const title=document.getElementById('notice-title').value.trim();
+    const msg=document.getElementById('notice-msg').value.trim();
+    const priority=document.getElementById('notice-priority').value;
+    let targetId='',targetDept='';
+    if(noticeTarget==='one'){targetId=document.getElementById('notice-target-intern').value;if(!targetId)return Swal.fire('Required','Please select a target intern.','warning');}
+    if(noticeTarget==='dept'){targetDept=document.getElementById('notice-target-dept').value;if(!targetDept)return Swal.fire('Required','Please select a department.','warning');}
+    if(!title||!msg) return Swal.fire('Required','Please fill in title and message.','warning');
+    showLoader();
+    jsonpCall(`${SCRIPT_URL}?action=postNotice&title=${encodeURIComponent(title)}&message=${encodeURIComponent(msg)}&priority=${encodeURIComponent(priority)}&hrId=${user.id}&targetId=${encodeURIComponent(targetId)}&targetDept=${encodeURIComponent(targetDept)}`,function(data){
+        hideLoader();
+        Swal.fire({icon:'success',title:'Notice Broadcasted!',text:'All recipients will see this announcement.',timer:2000,showConfirmButton:false,background:getBg()});
+        document.getElementById('notice-title').value='';
+        document.getElementById('notice-msg').value='';
+        loadDashboard();
+    });
+}
+
+// ── SEND WISHES ──
+function sendWishes(){
+    const internId=document.getElementById('wish-intern').value;
+    const occasion=document.getElementById('wish-occasion').value;
+    const msg=document.getElementById('wish-msg').value.trim();
+    if(!internId) return Swal.fire('Required','Please select an intern.','warning');
+    showLoader();
+    jsonpCall(`${SCRIPT_URL}?action=sendWishes&internId=${internId}&occasion=${encodeURIComponent(occasion)}&message=${encodeURIComponent(msg)}&hrName=${encodeURIComponent(user.name)}`,function(data){
+        hideLoader();
+        Swal.fire({icon:'success',title:'Wishes Sent! 🎉',text:`${occasion} wishes sent successfully.`,timer:2000,showConfirmButton:false,background:getBg()});
+        document.getElementById('wish-msg').value='';
+    });
+}
+
+function quickWish(name){
+    showPage('special',document.querySelectorAll('.nav-link')[7]);
+    const wsel=document.getElementById('wish-intern');
+    for(let o of wsel.options){if(o.text.startsWith(name)){wsel.value=o.value;break;}}
+}
+
+// ── EXPORTS ──
+function exportAttendanceCSV(){
+    const rows=document.querySelectorAll('#att-body tr');
+    if(!rows.length) return Swal.fire('No Data','No attendance records to export.','info');
+    let csv='ID,Name,Date,Punch In,Punch Out,Status,Hours\n';
+    rows.forEach(r=>{
+        const cells=[...r.querySelectorAll('td')];
+        if(cells.length>=6) csv+=[...cells].map(c=>`"${c.innerText.replace(/\n/g,' ')}"`).join(',')+'\n';
+    });
+    downloadFile('attendance_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv','text/csv',csv);
+}
+
+function exportInternsCSV(){
+    const rows=document.querySelectorAll('#intern-list-body tr');
+    if(!rows.length) return Swal.fire('No Data','No intern records.','info');
+    let csv='ID,Name,Department,Status\n';
+    rows.forEach(r=>{
+        const c=r.querySelectorAll('td');
+        if(c.length>=4) csv+=`"${c[0].innerText}","${c[1].innerText}","${c[2].innerText}","${c[3].innerText}"\n`;
+    });
+    downloadFile('interns_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv','text/csv',csv);
+}
+
+function downloadFile(filename,type,content){
+    const blob=new Blob([content],{type});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+}
+
+function exportFullReport(){
+    const{jsPDF}=window.jspdf;
+    const doc=new jsPDF();
+    doc.setFillColor(79,70,229);doc.rect(0,0,210,40,'F');
+    doc.setTextColor(255,255,255);doc.setFontSize(22);doc.setFont('helvetica','bold');
+    doc.text('IMS PRO',105,18,{align:'center'});
+    doc.setFontSize(11);doc.setFont('helvetica','normal');
+    doc.text('FULL WORKFORCE REPORT · '+new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'}).toUpperCase(),105,30,{align:'center'});
+    doc.setTextColor(30);doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text('Summary',15,55);
+    doc.setFont('helvetica','normal');doc.setFontSize(11);
+    doc.text(`Total Interns: ${document.getElementById('stat-total').innerText}`,15,66);
+    doc.text(`Present Today: ${document.getElementById('stat-present').innerText}`,15,76);
+    doc.text(`Tasks Assigned: ${document.getElementById('stat-tasks').innerText}`,15,86);
+    doc.text(`Leave Requests Pending: ${document.getElementById('stat-leaves').innerText}`,15,96);
+    const attRows=[...document.querySelectorAll('#att-body tr')].map(r=>[...r.querySelectorAll('td')].map(c=>c.innerText.replace('\n',' ')));
+    if(attRows.length>0){
+        doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text('Attendance',15,112);
+        doc.autoTable({startY:118,head:[['ID','Name','Date','In','Out','Status','Hours']],body:attRows,theme:'grid',headStyles:{fillColor:[79,70,229]},styles:{fontSize:9},margin:{left:15}});
+    }
+    const internRows=[...document.querySelectorAll('#intern-list-body tr')].map(r=>[...r.querySelectorAll('td')].slice(0,4).map(c=>c.innerText));
+    if(internRows.length>0){
+        const y=doc.lastAutoTable?doc.lastAutoTable.finalY+15:120;
+        doc.setFontSize(13);doc.setFont('helvetica','bold');doc.text('Intern Directory',15,y);
+        doc.autoTable({startY:y+6,head:[['ID','Name','Department','Status']],body:internRows,theme:'grid',headStyles:{fillColor:[79,70,229]},styles:{fontSize:9},margin:{left:15}});
+    }
+    doc.setFillColor(240,240,255);doc.rect(0,275,210,25,'F');
+    doc.setFontSize(9);doc.setTextColor(100);
+    doc.text(`Generated by IMS Pro · HR: ${user.name} · ${new Date().toLocaleString()}`,105,287,{align:'center'});
+    doc.save(`IMS_Full_Report_${new Date().toLocaleDateString('en-IN').replace(/\//g,'-')}.pdf`);
+}
+
+// ── THEME ──
+function toggleTheme(){
+    const cur=document.documentElement.getAttribute('data-theme');
+    const next=cur==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',next);
+    localStorage.setItem('theme',next);
+    if(cachedData.attendance) initCharts(cachedData.attendance.length,cachedData.totalInterns,weeklyData,monthlyData,yearlyData);
+    if(allInternsCache.length) renderDeptChart(allInternsCache);
+}
+
+function getBg(){return document.documentElement.getAttribute('data-theme')==='dark'?'#13131f':'#fff';}
+
+// ── LOGOUT ──
+function logout(){
+    Swal.fire({title:'Sign Out?',icon:'question',showCancelButton:true,confirmButtonColor:'#ef4444',confirmButtonText:'Sign Out',background:getBg()})
+    .then(r=>{if(r.isConfirmed){localStorage.clear();window.location.href='index.html';}});
+}
+
+loadDashboard();
+</script>
+</body>
+</html>

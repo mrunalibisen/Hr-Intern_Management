@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMS Pro · Secure Access</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ink:     #0f0f13;
+            --ink2:    #1a1a24;
+            --surface: #ffffff;
+            --accent:  #2563eb;
+            --accent-h:#1d4ed8;
+            --success: #059669;
+            --danger:  #dc2626;
+            --border:  #e2e4eb;
+            --muted:   #6b7280;
+            --radius:  10px;
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            background: #f8f9fc;
+            overflow: hidden;
+        }
+
+        /* ===== LEFT PANEL ===== */
+        .left-panel {
+            background: var(--ink);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            position: relative;
+            overflow: hidden;
+        }
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+            pointer-events: none;
+        }
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 2px;
+            background: var(--accent);
+        }
+        .lp-brand { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+        .lp-logo {
+            width: 38px; height: 38px; border-radius: 9px;
+            background: var(--accent);
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Geist Mono', monospace;
+            font-size: 13px; font-weight: 600; color: #fff; letter-spacing: .5px;
+        }
+        .lp-brand-text { font-size: 17px; font-weight: 600; color: #fff; }
+        .lp-brand-sub  { font-size: 11px; color: rgba(255,255,255,.35); font-family: 'Geist Mono', monospace; letter-spacing: .05em; margin-top: 1px; }
+        .lp-content { position: relative; z-index: 1; }
+        .lp-content h1 { font-size: 34px; font-weight: 600; color: #fff; line-height: 1.25; letter-spacing: -.5px; margin-bottom: 16px; }
+        .lp-content h1 span { color: #60a5fa; }
+        .lp-content p { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7; max-width: 340px; }
+        .lp-stats {
+            display: grid; grid-template-columns: repeat(3,1fr);
+            gap: 1px; background: rgba(255,255,255,.08);
+            border-radius: var(--radius); overflow: hidden;
+            position: relative; z-index: 1; margin-top: 40px;
+        }
+        .lp-stat { background: rgba(255,255,255,.04); padding: 18px 16px; }
+        .lp-stat-num { font-family: 'Geist Mono', monospace; font-size: 22px; font-weight: 600; color: #fff; }
+        .lp-stat-label { font-size: 11px; color: rgba(255,255,255,.3); margin-top: 3px; }
+        .lp-footer { font-size: 11px; color: rgba(255,255,255,.2); position: relative; z-index: 1; font-family: 'Geist Mono', monospace; }
+        .lp-footer span { color: rgba(255,255,255,.35); }
+
+        /* ===== RIGHT PANEL ===== */
+        .right-panel {
+            display: flex; align-items: center; justify-content: center;
+            padding: 48px;
+            background: #f8f9fc;
+            position: relative;
+            overflow-y: auto;
+        }
+        .right-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0,0,0,.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,.025) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* ===== FORM CARD ===== */
+        .form-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 40px 36px;
+            width: 100%; max-width: 400px;
+            position: relative; z-index: 1;
+            box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 8px 32px rgba(0,0,0,.05);
+            animation: slideIn .4s cubic-bezier(.16,1,.3,1) both;
+        }
+        @keyframes slideIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+        .form-eyebrow {
+            display: inline-flex; align-items: center; gap: 6px;
+            font-family: 'Geist Mono', monospace;
+            font-size: 11px; font-weight: 500; color: var(--accent);
+            background: rgba(37,99,235,.07);
+            padding: 4px 10px; border-radius: 99px; margin-bottom: 20px;
+            letter-spacing: .04em;
+        }
+        .form-eyebrow::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+        .form-card h2 { font-size: 22px; font-weight: 600; color: var(--ink); margin-bottom: 6px; letter-spacing: -.3px; }
+        .form-card .form-sub { font-size: 13px; color: var(--muted); margin-bottom: 28px; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 11.5px; font-weight: 600; color: #374151; margin-bottom: 7px; letter-spacing: .04em; text-transform: uppercase; }
+        .input-wrap { position: relative; }
+        .input-icon { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: 13px; pointer-events: none; }
+        .field input {
+            width: 100%; padding: 10px 13px 10px 38px;
+            background: #f9fafb; border: 1px solid var(--border);
+            border-radius: var(--radius); color: var(--ink);
+            font-size: 14px; font-family: 'DM Sans', sans-serif;
+            outline: none; transition: all .2s;
+        }
+        .field input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px rgba(37,99,235,.1); }
+        .field input::placeholder { color: #d1d5db; }
+        .btn-submit {
+            width: 100%; padding: 11px;
+            background: var(--accent); color: #fff;
+            border: none; border-radius: var(--radius);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 600; font-size: 14px;
+            cursor: pointer; transition: all .2s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .btn-submit:hover { background: var(--accent-h); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(37,99,235,.3); }
+        .btn-submit:active { transform: translateY(0); }
+        .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
+        .divider::before, .divider::after { content:''; flex:1; height:1px; background: var(--border); }
+        .divider span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+        .toggle-link { text-align: center; font-size: 13.5px; color: var(--accent); cursor: pointer; font-weight: 600; transition: .2s; }
+        .toggle-link:hover { color: var(--accent-h); text-decoration: underline; }
+
+        /* ===== LOADER ===== */
+        #page-loader {
+            position: fixed; inset: 0;
+            background: rgba(248,249,252,.95);
+            z-index: 9999; display: none;
+            flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+            backdrop-filter: blur(4px);
+        }
+        .loader-ring {
+            width: 36px; height: 36px; border-radius: 50%;
+            border: 2.5px solid rgba(37,99,235,.15);
+            border-top-color: var(--accent);
+            animation: spin .7s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .loader-label { font-family: 'Geist Mono', monospace; font-size: 12px; color: var(--muted); letter-spacing: .05em; }
+        #set-pass-section { display: none; }
+        .security-badge {
+            display: flex; align-items: center; gap: 6px;
+            margin-top: 20px; justify-content: center;
+            font-size: 11.5px; color: #9ca3af;
+            font-family: 'Geist Mono', monospace;
+        }
+        .security-badge i { color: var(--success); font-size: 11px; }
+
+        /* ===== MOBILE RESPONSIVE ===== */
+        @media (max-width: 900px) {
+            body {
+                grid-template-columns: 1fr;
+                overflow: auto;
+            }
+            .left-panel { display: none; }
+            .right-panel {
+                padding: 24px 16px;
+                min-height: 100vh;
+                align-items: flex-start;
+                padding-top: 40px;
+            }
+            .form-card {
+                padding: 28px 20px;
+                border-radius: 16px;
+            }
+        }
+        @media (max-width: 480px) {
+            .form-card { padding: 24px 16px; }
+            .form-card h2 { font-size: 20px; }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+<div id="page-loader">
+    <div class="loader-ring"></div>
+    <div class="loader-label" id="loader-msg">Verifying identity...</div>
+</div>
+
+<!-- LEFT PANEL -->
+<div class="left-panel">
+    <div class="lp-brand">
+        <div class="lp-logo">IMS</div>
+        <div>
+            <div class="lp-brand-text">IMS Pro</div>
+            <div class="lp-brand-sub">v4.0 · WORKFORCE INTELLIGENCE</div>
+        </div>
+    </div>
+    <div class="lp-content">
+        <h1>Manage your<br><span>intern workforce</span><br>efficiently.</h1>
+        <p>A unified platform for HR teams and interns — attendance, tasks, leaves, and performance analytics in one place.</p>
+        <div class="lp-stats">
+            <div class="lp-stat">
+                <div class="lp-stat-num">100%</div>
+                <div class="lp-stat-label">Cloud synced</div>
+            </div>
+            <div class="lp-stat">
+                <div class="lp-stat-num">SHA256</div>
+                <div class="lp-stat-label">Encrypted</div>
+            </div>
+            <div class="lp-stat">
+                <div class="lp-stat-num">Real-time</div>
+                <div class="lp-stat-label">Analytics</div>
+            </div>
+        </div>
+    </div>
+    <div class="lp-footer">
+        Protected by <span>SHA-256 encryption</span> · IMS Pro v4.0
+    </div>
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+    <!-- LOGIN FORM -->
+    <div class="form-card" id="login-section">
+        <div class="form-eyebrow">Secure Portal</div>
+        <h2>Welcome back</h2>
+        <p class="form-sub">Sign in to continue to your workspace.</p>
+        <div class="field">
+            <label>User ID</label>
+            <div class="input-wrap">
+                <span class="input-icon"><i class="fas fa-fingerprint"></i></span>
+                <input type="text" id="l-uid" placeholder="e.g. INT101 or HR001" autocomplete="username">
+            </div>
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <div class="input-wrap">
+                <span class="input-icon"><i class="fas fa-lock"></i></span>
+                <input type="password" id="l-pass" placeholder="Enter your password"
+                    autocomplete="current-password"
+                    onkeydown="if(event.key==='Enter') login()">
+            </div>
+        </div>
+        <button class="btn-submit" onclick="login()">
+            <i class="fas fa-arrow-right-to-bracket"></i> Sign In
+        </button>
+        <div class="divider"><span>New to IMS Pro?</span></div>
+        <div class="toggle-link" onclick="toggleSection('set')">Set your password as a new intern →</div>
+        <div class="security-badge">
+            <i class="fas fa-shield-halved"></i> End-to-end encrypted · SHA-256
+        </div>
+    </div>
+
+    <!-- SET PASSWORD FORM -->
+    <div class="form-card" id="set-pass-section">
+        <div class="form-eyebrow">First Time Setup</div>
+        <h2>Activate account</h2>
+        <p class="form-sub">Create your credentials to get started.</p>
+        <div class="field">
+            <label>Intern ID</label>
+            <div class="input-wrap">
+                <span class="input-icon"><i class="fas fa-id-card"></i></span>
+                <input type="text" id="s-uid" placeholder="Your assigned ID (e.g. INT201)">
+            </div>
+        </div>
+        <div class="field">
+            <label>New Password</label>
+            <div class="input-wrap">
+                <span class="input-icon"><i class="fas fa-key"></i></span>
+                <input type="password" id="s-pass" placeholder="Minimum 6 characters">
+            </div>
+        </div>
+        <div class="field">
+            <label>Confirm Password</label>
+            <div class="input-wrap">
+                <span class="input-icon"><i class="fas fa-key"></i></span>
+                <input type="password" id="s-pass2" placeholder="Re-enter password"
+                    onkeydown="if(event.key==='Enter') setPassword()">
+            </div>
+        </div>
+        <button class="btn-submit" onclick="setPassword()" style="background:#059669;">
+            <i class="fas fa-circle-check"></i> Activate Account
+        </button>
+        <div class="divider"><span>Already set up?</span></div>
+        <div class="toggle-link" onclick="toggleSection('login')">← Back to Login</div>
+        <div class="security-badge">
+            <i class="fas fa-shield-halved"></i> Password stored as SHA-256 hash
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzXXFl0I5ITUucJDy-nTivG-IOy--EE6iOMb81ju7PPNs9-tHkCRUIeD22NH9wWdXAO/exec";
+
+    function toggleSection(type) {
+        document.getElementById('login-section').style.display    = type === 'login' ? 'block' : 'none';
+        document.getElementById('set-pass-section').style.display = type === 'set'   ? 'block' : 'none';
+    }
+    function showLoader(msg) {
+        document.getElementById('loader-msg').innerText = msg || 'Verifying identity...';
+        document.getElementById('page-loader').style.display = 'flex';
+    }
+    function hideLoader() { document.getElementById('page-loader').style.display = 'none'; }
+
+    function jsonpCall(url, cb) {
+        const name = 'cb_' + Date.now() + '_' + Math.random().toString(36).slice(2);
+        const s = document.createElement('script');
+        window[name] = function(data) { cb(data); delete window[name]; if(s.parentNode) s.parentNode.removeChild(s); };
+        s.onerror = () => { hideLoader(); cb({status:'error',message:'Network error. Please try again.'}); delete window[name]; if(s.parentNode) s.parentNode.removeChild(s); };
+        s.src = url + '&callback=' + name;
+        document.body.appendChild(s);
+    }
+
+    async function login() {
+        const id   = document.getElementById('l-uid').value.trim();
+        const pass = document.getElementById('l-pass').value;
+        if (!id || !pass) {
+            return Swal.fire({ icon:'warning', title:'Missing Fields', text:'Please enter both ID and Password.', confirmButtonColor:'#2563eb' });
+        }
+        showLoader('Verifying identity...');
+        const hash = CryptoJS.SHA256(pass).toString();
+        jsonpCall(`${SCRIPT_URL}?action=login&id=${encodeURIComponent(id)}&pass=${hash}`, function(data) {
+            hideLoader();
+            if (data.status === 'success') {
+                localStorage.setItem('user', JSON.stringify(data));
+                localStorage.setItem('loginTime', new Date().toISOString());
+                Swal.fire({
+                    icon:'success', title:`Welcome, ${data.name}`,
+                    text:'Redirecting to your dashboard...',
+                    timer:1200, showConfirmButton:false, confirmButtonColor:'#2563eb'
+                }).then(() => {
+                    window.location.href = data.role === 'HR' ? 'hr.html' : 'intern.html';
+                });
+            } else {
+                Swal.fire({ icon:'error', title:'Access Denied', text:'Invalid ID or Password. Please try again.', confirmButtonColor:'#2563eb' });
+            }
+        });
+    }
+
+    async function setPassword() {
+        const id    = document.getElementById('s-uid').value.trim();
+        const pass  = document.getElementById('s-pass').value;
+        const pass2 = document.getElementById('s-pass2').value;
+        if (!id)             return Swal.fire({ icon:'warning', title:'Missing ID',       text:'Please enter your Intern ID.', confirmButtonColor:'#2563eb' });
+        if (pass.length < 6) return Swal.fire({ icon:'warning', title:'Weak Password',   text:'Password must be at least 6 characters.', confirmButtonColor:'#2563eb' });
+        if (pass !== pass2)  return Swal.fire({ icon:'error',   title:'Mismatch',         text:'Passwords do not match.', confirmButtonColor:'#2563eb' });
+        showLoader('Securing your account...');
+        const hash = CryptoJS.SHA256(pass).toString();
+        jsonpCall(`${SCRIPT_URL}?action=setPassword&id=${encodeURIComponent(id)}&newPass=${hash}`, function(data) {
+            hideLoader();
+            Swal.fire({
+                icon: data.status === 'success' ? 'success' : 'error',
+                title: data.status === 'success' ? 'Account Activated!' : 'Error',
+                text: data.message, confirmButtonColor:'#2563eb'
+            }).then(() => { if (data.status === 'success') toggleSection('login'); });
+        });
+    }
+
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light');
+</script>
+</body>
+</html>
